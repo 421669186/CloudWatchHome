@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  signaling:
+    build: ./signaling
+    ports:
+      - "8080:8080"
+    environment:
+      - REDIS_ADDR=redis:6379
+    depends_on:
+      - redis
+  
+  push:
+    build: ./push
+    ports:
+      - "8081:8081"
+    environment:
+      - FCM_SERVER_KEY=${FCM_SERVER_KEY}
+   
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+   
+  turn:
+    image: coturn/coturn:latest
+    ports:
+      - "3478:3478"
+      - "3478:3478/udp"
+    command: -c /etc/turnserver.conf
